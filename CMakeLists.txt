@@ -24,5 +24,5 @@ target_compile_definitions(winmm PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX UNICODE _U
 set_property(TARGET winmm PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 target_compile_options(winmm PRIVATE /W4 /utf-8)
 # prism.dll is delay-loaded so a missing DLL is logged instead of stopping the game.
-target_link_libraries(winmm PRIVATE "${PRISM_ROOT}/lib/prism.lib" delayimp user32 bcrypt)
+target_link_libraries(winmm PRIVATE "${PRISM_ROOT}/lib/prism.lib" delayimp user32 bcrypt hid setupapi)
 target_link_options(winmm PRIVATE /DELAYLOAD:prism.dll /SAFESEH:NO)

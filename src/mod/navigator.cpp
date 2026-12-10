@@ -1,5 +1,7 @@
 #include "navigator.h"
 
+#include "gamepad.h"
+
 #include <algorithm>
 #include <climits>
 #include <cmath>
@@ -1417,11 +1419,11 @@ bool NavigatorKeyDown(HWND hwnd, WPARAM key) {
             return true;
         case VK_F1:
             if (g_onBoard)
-                Speak(BoardKeyHelp(), true);
+                Speak(BoardKeyHelp() + L" " + GamepadHelp(true), true);
             else
-                Speak(L"Menu keys. Up and Down, or Tab, move. Enter or Space presses. Left and "
+                Speak(std::wstring(L"Menu keys. Up and Down, or Tab, move. Enter or Space presses. Left and "
                       L"Right change a slider. Home and End, first and last. F5 where am I. "
-                      L"F6 game status. F1 this help.", true);
+                      L"F6 game status. F1 this help. ") + GamepadHelp(false), true);
             return true;
     }
     // The mod's board reading keys (E, Q, ...); the game's own keys pass on.
