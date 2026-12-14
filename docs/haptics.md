@@ -41,6 +41,8 @@ Learned from other projects' source and test notes (facts only, no code copied; 
 - Output: run as a Windows program under Wine on a real DualSense and recorded: only channels 3 and 4 carried
   anything, on the right sides, at the designed strengths.
 - The earlier route through Haptic Vision was played by the user: "great".
+- The built-in version, played by the user in the game on Linux (Proton), with the pad's volume raised by hand:
+  "absolute peak" (2026-12-13). Delay was not commented on separately.
 - **Not run on Windows.** Not known there: feel, delay, volume, whether Steam Input must be off.
 
 ## Limits

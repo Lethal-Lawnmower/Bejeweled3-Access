@@ -5,6 +5,7 @@
 #include <cstdarg>
 #include <cstdio>
 #include <cstring>
+#include <string>
 
 #include "bejeweled_effects.h"
 #include "pad_output.h"
@@ -20,14 +21,15 @@ static void Log(const char* format, ...) {
 
 int main() {
     haptics::Random random(GetTickCount());
-    haptics::PadOutput pad([&](const std::string& text) { return haptics::EffectFor(text.c_str(), {}, &random); }, Log);
+    haptics::PadOutput pad(Log);
     pad.Start();
     Sleep(1000);
     char line[100];
     while (std::fgets(line, sizeof line, stdin)) {
         int ms = 0;
         if (std::sscanf(line, "wait %d", &ms) == 1) Sleep(ms);
-        else pad.Play(line, std::strncmp(line, "clear", 5) && std::strncmp(line, "boom", 4));
+        else pad.Play([&random, text = std::string(line)] { return haptics::EffectFor(text.c_str(), {}, &random); },
+                      std::strncmp(line, "clear", 5) && std::strncmp(line, "boom", 4));
     }
     Sleep(700);
     pad.Stop();

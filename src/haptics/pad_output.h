@@ -6,7 +6,6 @@
 // never written to, and nothing here needs a game.
 
 #include <functional>
-#include <string>
 
 #include "effects.h"
 
@@ -14,19 +13,20 @@ namespace haptics {
 
 class PadOutput {
 public:
-    // `render` turns a message into an effect; it runs on a thread of its own.
     // `log` takes one line and must be safe to call from any thread.
-    using Render = std::function<Effect(const std::string&)>;
     using LogLine = void (*)(const char* format, ...);
-    PadOutput(Render render, LogLine log);
+    explicit PadOutput(LogLine log);
 
     // Opens the pad if needed and keeps looking for it until Stop. Returns at once.
     void Start();
     // Lets the pad go and puts its volume back. Also returns at once.
     void Stop();
-    // Plays the message's effect now, on top of what is playing. `small` ones are dropped
-    // when a lot is already waiting. Returns at once.
-    void Play(const std::string& message, bool small);
+    // Whether the pad is open and can be felt now.
+    bool Ready() const;
+    // Plays an effect now, on top of what is playing. `make` runs soon after, on a thread that
+    // only makes effects. `small` ones are dropped when a lot is already waiting.
+    using Make = std::function<Effect()>;
+    void Play(Make make, bool small);
 
 private:
     struct State;

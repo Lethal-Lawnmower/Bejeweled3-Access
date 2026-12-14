@@ -53,6 +53,9 @@ struct Board {
     int cursorCol = -1, cursorRow = -1, cascade = 0, tried = 0, legal = 0;
 };
 
+// Set before the pad starts, then used only by the thread that makes effects.
+haptics::Strengths g_strengths;
+haptics::Random g_random;
 haptics::PadOutput* g_pad = nullptr;  // when the mod plays the effects itself
 SOCKET g_socket = INVALID_SOCKET;     // when another program does
 bool g_failed = false;
@@ -71,7 +74,8 @@ void Send(const char* format, ...) {
         if (!std::strcmp(text, "board 1")) return g_pad->Start();
         if (!std::strcmp(text, "board 0")) return g_pad->Stop();
         const bool big = !std::strncmp(text, "clear", 5) || !std::strncmp(text, "boom", 4);
-        return g_pad->Play(text, !big);
+        return g_pad->Play([message = std::string(text)] { return haptics::EffectFor(message.c_str(), g_strengths, &g_random); },
+                           !big);
     }
     sockaddr_in to = {};
     to.sin_family = AF_INET;
@@ -86,11 +90,10 @@ bool Open() {
     if (g_failed) return false;
     const Settings& settings = CurrentSettings();
     if (settings.haptics == Haptics::Controller) {
-        const haptics::Strengths strengths = {settings.hapticCursor / 100.0, settings.hapticExplosion / 100.0,
-                                              settings.hapticLanding / 100.0};
-        static haptics::Random random(GetTickCount());  // used only by the thread that makes effects
-        g_pad = new haptics::PadOutput(
-            [strengths](const std::string& message) { return haptics::EffectFor(message.c_str(), strengths, &random); }, Log);
+        g_strengths = {settings.hapticCursor / 100.0, settings.hapticExplosion / 100.0,
+                       settings.hapticLanding / 100.0};
+        g_random.seed(GetTickCount());
+        g_pad = new haptics::PadOutput(Log);
         Log("haptics: on, strengths %d %d %d", settings.hapticCursor, settings.hapticExplosion, settings.hapticLanding);
         return true;
     }
