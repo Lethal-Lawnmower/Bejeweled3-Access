@@ -43,6 +43,9 @@ const char kDefaultFile[] =
     "autohints=off\r\n"
     "; Add the four surrounding gems to a hint (Q reads them anyway): on, off\r\n"
     "hintneighbours=off\r\n"
+    "; Send board events (explosions, falling gems) to a haptics program on this\r\n"
+    "; computer, such as Haptic Vision. It must be running too: on, off\r\n"
+    "haptics=off\r\n"
     "; Format of this file, used to update it for new versions; do not change.\r\n"
     "settingsversion=2\r\n";
 
@@ -97,6 +100,10 @@ void SettingsLoad() {
          "; Enter selects the gem under the cursor, like Space: on, off.\r\n"
          "; (Tab, then Enter still presses the board's buttons.)\r\n"
          "enterselects=on\r\n"},
+        {L"haptics",
+         "; Send board events (explosions, falling gems) to a haptics program on this\r\n"
+         "; computer, such as Haptic Vision. It must be running too: on, off\r\n"
+         "haptics=off\r\n"},
         {L"settingsversion",
          "; Format of this file, used to update it for new versions; do not change.\r\n"
          "settingsversion=2\r\n"},
@@ -130,6 +137,7 @@ void SettingsLoad() {
     g_settings.soundCues = On(L"soundcues", true);
     g_settings.autoHints = On(L"autohints", false);
     g_settings.hintNeighbours = On(L"hintneighbours", false);
+    g_settings.haptics = On(L"haptics", false);
     Log("settings: cursor=%d coords=%d aftermove=%d stillmoving=%d selection=%d rowcol=%d "
         "nextspecial=%d enterselects=%d sounds=%d",
         (int)g_settings.cursor, (int)g_settings.coords, (int)g_settings.afterMove,

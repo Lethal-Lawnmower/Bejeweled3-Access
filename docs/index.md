@@ -29,3 +29,4 @@
 - [architecture.md](architecture.md) - how the mod is structured
 - [building.md](building.md) - toolchain, Prism build, mod build, install
 - [third-party.md](third-party.md) - third-party material and licences
+- [haptics.md](haptics.md): board events sent to a haptics program.

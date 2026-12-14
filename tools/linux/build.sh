@@ -25,5 +25,5 @@ $tool-dlltool --input-def "$out/prism.def" --output-delaylib "$out/libprism_dela
 
 # shellcheck disable=SC2086
 $tool-g++ -shared -static -s -o "$out/winmm.dll" $objects src/proxy/winmm_exports.def \
-	-Wl,--enable-stdcall-fixup "$out/libprism_delay.a" -luser32 -lbcrypt -lhid -lsetupapi
+	-Wl,--enable-stdcall-fixup "$out/libprism_delay.a" -luser32 -lbcrypt -lhid -lsetupapi -lws2_32
 echo "built $out/winmm.dll"

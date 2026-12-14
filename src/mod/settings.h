@@ -21,6 +21,7 @@ struct Settings {
     bool soundCues = true;
     bool hintNeighbours = false;     // add the four neighbours to a hint
     bool autoHints = false;          // speak the game's automatic hints (user: H only)
+    bool haptics = false;            // send board events to a haptics program (docs/haptics.md)
 };
 
 void SettingsLoad();

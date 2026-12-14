@@ -6,6 +6,7 @@
 #include "../proxy/winmm_proxy.h"
 #include "log.h"
 #include "gamepad.h"
+#include "haptics.h"
 #include "navigator.h"
 #include "settings.h"
 #include "speech.h"
@@ -18,6 +19,8 @@ namespace {
 
 constexpr UINT_PTR kTimerId = 0xB3A11;
 constexpr UINT kTickMs = 50;
+constexpr UINT_PTR kHapticsTimerId = 0xB3A12;
+constexpr UINT kHapticsMs = 15;  // fast enough to feel gems land one after another
 
 constexpr UINT_PTR kGamepadTimerId = 0xB3A13;
 constexpr UINT kGamepadMs = 15;  // a quick tap lasts about 30 ms or more
@@ -34,6 +37,7 @@ LRESULT CALLBACK ModWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         // SetTimer needs the window's own thread, so start it from here.
         g_timerStarted = SetTimer(hwnd, kTimerId, kTickMs, nullptr) != 0;
         SetTimer(hwnd, kGamepadTimerId, kGamepadMs, nullptr);
+        if (CurrentSettings().haptics) SetTimer(hwnd, kHapticsTimerId, kHapticsMs, nullptr);
         // Patching the draw path must happen on the drawing thread, outside a
         // draw; a message handler is such a point. Acts only on the first call.
         TextCaptureInstall();
@@ -47,6 +51,10 @@ LRESULT CALLBACK ModWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
             }
             if (wp == kGamepadTimerId) {
                 GamepadTick(hwnd);
+                return 0;
+            }
+            if (wp == kHapticsTimerId) {
+                HapticsTick();
                 return 0;
             }
             break;
