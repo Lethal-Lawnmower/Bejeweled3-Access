@@ -45,7 +45,7 @@ const char kDefaultFile[] =
     "hintneighbours=off\r\n"
     "; Feel matches and falling gems in a PS5 DualSense connected by USB cable: on, off.\r\n"
     "; program sends them to a program such as Haptic Vision instead.\r\n"
-    "haptics=off\r\n"
+    "haptics=on\r\n"
     "; How strong each kind of haptics is, 0 (off) to 100:\r\n"
     "; the cursor and selecting; matches and special gems; gems landing\r\n"
     "hapticcursor=60\r\n"
@@ -117,7 +117,7 @@ void SettingsLoad() {
         {L"haptics",
          "; Feel matches and falling gems in a PS5 DualSense connected by USB cable: on, off.\r\n"
          "; program sends them to a program such as Haptic Vision instead.\r\n"
-         "haptics=off\r\n"},
+         "haptics=on\r\n"},
         {L"hapticcursor",
          "; How strong each kind of haptics is, 0 (off) to 100:\r\n"
          "; the cursor and selecting; matches and special gems; gems landing\r\n"
@@ -157,8 +157,8 @@ void SettingsLoad() {
     g_settings.soundCues = On(L"soundcues", true);
     g_settings.autoHints = On(L"autohints", false);
     g_settings.hintNeighbours = On(L"hintneighbours", false);
-    g_settings.haptics = Get(L"haptics", L"off") == L"program" ? Haptics::Program
-                         : On(L"haptics", false)              ? Haptics::Controller
+    g_settings.haptics = Get(L"haptics", L"on") == L"program" ? Haptics::Program
+                         : On(L"haptics", true)               ? Haptics::Controller
                                                               : Haptics::Off;
     g_settings.hapticCursor = Percent(L"hapticcursor", 60);
     g_settings.hapticExplosion = Percent(L"hapticexplosion", 100);

@@ -22,7 +22,7 @@ A screen-reader accessibility mod for the Steam release of Bejeweled 3
 mouse-only menus, and describes the board while you play with the game's own
 keyboard controls.
 
-Status: version 0.2.2 (adds controllers, by TheBlindOni; not yet tested on Windows). Menus and dialogs are complete; the
+Status: version 0.3 (adds haptics on the PS5 DualSense; controllers, by TheBlindOni, came in 0.2.2. Neither is tested on Windows yet). Menus and dialogs are complete; the
 board works in Classic and Zen. Poker, Butterflies, Ice Storm, Diamond Mine,
 Lightning and the quests now have mode support (M key, F6, events), but it
 has **not been through live testing** by players; only short checks by
@@ -86,6 +86,9 @@ board's buttons (hint, menu) and Enter presses the one Tab just reached.
 
 Controllers (PlayStation over USB or Bluetooth, Xbox through XInput) do the same; press Create or View for the
 button list, or see [packaging/README.txt](packaging/README.txt). Only a DualSense over USB has been tried.
+
+With a DualSense on a USB cable, matches, falling gems and the cursor can also be felt. This is on by default; see
+[docs/haptics.md](docs/haptics.md). The effects come from [Haptic Vision](https://github.com/Lethal-Lawnmower/haptic-vision).
 
 In a text field, letters, Space, Backspace and Enter go to the game, and the
 mod speaks what you type. Moving to an item tells the game it is hovered

@@ -119,5 +119,5 @@ It needs the Prism build in `deps/prism-x86`. `tools/linux/seh_compat.h` stands 
 (`tools/linux/seh_test.cpp`: 100,000 checks under Wine, 0 failures). The export table equals the MSVC build's.
 Tested in the game under Proton. `tools/linux/gamepad_test.cpp` checks the controller logic without a game.
 
-Releases up to 0.2.1 were built with MSVC; 0.2.2 (and its beta) is the first built this way, and it has not been run on
+Releases up to 0.2.1 were built with MSVC; 0.2.2 was the first built this way; neither it nor 0.3 has been run on
 Windows. `tools/linux/package.sh` makes the release zip.

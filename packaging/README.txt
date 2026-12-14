@@ -1,5 +1,5 @@
-Bejeweled 3 Access, version 0.2.2
-================================
+Bejeweled 3 Access, version 0.3
+==============================
 
 This is Bejeweled 3 Access. This is more a tech experiment for me, since
 we've never, to my knowledge, had any good mainstream hits in this genre
@@ -35,7 +35,7 @@ Install
    C:\Program Files (x86)\Steam\steamapps\common\Bejeweled 3
 3. Copy winmm.dll and prism.dll into that folder (next to Bejeweled3.exe).
 4. Start the game from Steam. You should hear
-   "Bejeweled 3 access 0.2.2 loaded".
+   "Bejeweled 3 access 0.3 loaded".
    If you hear that your version is not supported, the mod stays off: it
    only works with the current Steam version of the game.
 
@@ -105,6 +105,30 @@ L3 / R3                         repeat / mode details
 The controller is ignored while another window is in front.
 
 
+Haptics (PS5 DualSense controller)
+----------------------------------
+
+Connect a PS5 DualSense with a USB cable and you can feel the board: each
+gem under the cursor has its own feel, matches explode, and gems land one by
+one, on the side where they fall and higher up the stack as a higher note.
+This is on from the start and needs nothing else installed.
+
+Haptics have not been tested on Windows yet. If you feel nothing:
+- Use a USB cable. Bluetooth does not work for haptics.
+- In Windows' sound settings, the controller must be set up as Quadraphonic.
+  mod.log says so if it is not.
+- In Steam, turn off Steam Input for Bejeweled 3.
+- If Windows started using the controller as your sound output, choose your
+  headphones or speakers again.
+
+To change it, edit the settings file (see below): haptics=off turns it off,
+and hapticcursor, hapticexplosion and hapticlanding set the strengths from
+0 to 100.
+
+On Linux (Proton) the haptics can be very weak, because the desktop's
+volume for the controller applies.
+
+
 Settings
 --------
 
@@ -120,10 +144,10 @@ A log of what the mod said is written to
 %LOCALAPPDATA%\Bejeweled3Access\mod.log (useful when reporting problems).
 
 
-Known limitations in 0.2.2
---------------------------
+Known limitations in 0.3
+------------------------
 
-- Controller support has not been tested on Windows. This version was built
+- Controller support and haptics have not been tested on Windows. This version was built
   on Linux and has only been run there (Proton), with a DualSense on a USB
   cable. If it fails on Windows, go back to version 0.2.1.
 - DualShock 4, Bluetooth and Xbox controllers have not been tried.

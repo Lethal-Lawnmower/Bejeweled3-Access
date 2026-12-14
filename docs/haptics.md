@@ -1,12 +1,12 @@
-# Haptics (for the release after 0.2.2)
+# Haptics (from version 0.3)
 
 Matches, special gems, falling gems and the cursor can be felt on a PS5 DualSense connected by
-USB cable. The mod plays them itself, so players need no second program. Off by default.
+USB cable. The mod plays them itself, so players need no second program. On by default (user, 2026-12-13); without such a controller nothing happens.
 
 | Setting in `settings.ini` | Meaning |
 |---|---|
-| `haptics=off` | nothing (default) |
-| `haptics=on` | the mod plays on the controller |
+| `haptics=on` | the mod plays on the controller (default) |
+| `haptics=off` | nothing |
 | `haptics=program` | the mod sends the events to a program on this computer instead, such as Haptic Vision (`./haptic-vision bejeweled`), as UDP text to 127.0.0.1 port 47803 |
 | `hapticcursor`, `hapticexplosion`, `hapticlanding` | strengths, 0 to 100 |
 

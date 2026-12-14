@@ -22,7 +22,7 @@ struct Settings {
     bool soundCues = true;
     bool hintNeighbours = false;     // add the four neighbours to a hint
     bool autoHints = false;          // speak the game's automatic hints (user: H only)
-    Haptics haptics = Haptics::Off;  // docs/haptics.md; the strengths are 0 to 100
+    Haptics haptics = Haptics::Controller;  // docs/haptics.md; the strengths are 0 to 100
     int hapticCursor = 60, hapticExplosion = 100, hapticLanding = 80;
 };
 

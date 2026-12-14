@@ -267,3 +267,5 @@ changed by the user.
 - **User (2026-12-13):** Release 0.2.2 in full without waiting for a Windows test; say that controller support on Windows
   has not been tested.
 - **User (2026-12-13):** Add 0.2.2 to the Accessibility Mod Manager now, before a Windows test. Published on the stable channel.
+- **User (2026-12-13):** Release 0.3 with haptics on GitHub and in the mod manager without a Windows test, saying so;
+  haptics on from the start for a PS5 controller.
