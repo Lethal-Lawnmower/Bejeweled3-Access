@@ -22,7 +22,7 @@ A screen-reader accessibility mod for the Steam release of Bejeweled 3
 mouse-only menus, and describes the board while you play with the game's own
 keyboard controls.
 
-Status: version 0.2.2 beta 1 (adds controllers, by TheBlindOni; not yet run on Windows). Latest full version: 0.2.1. Menus and dialogs are complete; the
+Status: version 0.2.2 (adds controllers, by TheBlindOni; not yet tested on Windows). Menus and dialogs are complete; the
 board works in Classic and Zen. Poker, Butterflies, Ice Storm, Diamond Mine,
 Lightning and the quests now have mode support (M key, F6, events), but it
 has **not been through live testing** by players; only short checks by

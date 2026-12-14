@@ -8,7 +8,7 @@ with a real keyboard or confirmed hearing it.
 ## 2026-12-13: controllers, Linux, haptics
 
 - PR #1 (TheBlindOni, controller support, 0.2.2) was reviewed, test-built and merged at the user's request
-  (merge commit 6182191). Released in v0.2.2-beta.1, a pre-release: not yet run on Windows.
+  (merge commit 6182191). Released as v0.2.2 (after v0.2.2-beta.1 the same day). Not yet run on Windows.
 - Review findings, fixed the same day at the user's request (they chose not to test them personally):
   - The pad worked while another window was in front. `GameIsInFront` now checks first. Checked in the game under
     Proton: the log showed "ignoring" with another window active and "listening" on return.

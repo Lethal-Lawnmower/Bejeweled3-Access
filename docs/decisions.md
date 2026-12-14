@@ -264,3 +264,5 @@ changed by the user.
 - **User (2026-12-13):** Merge PR #1 (controller support by TheBlindOni); fix the problems found in its review.
 - **User (2026-12-13):** Release controller support now; haptics wait for the next release.
 - **Agent (2026-12-13):** Released as a beta (pre-release), because this build has not been run on Windows.
+- **User (2026-12-13):** Release 0.2.2 in full without waiting for a Windows test; say that controller support on Windows
+  has not been tested.

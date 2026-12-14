@@ -1,5 +1,5 @@
-Bejeweled 3 Access, version 0.2.2, beta 1
-======================================
+Bejeweled 3 Access, version 0.2.2
+================================
 
 This is Bejeweled 3 Access. This is more a tech experiment for me, since
 we've never, to my knowledge, had any good mainstream hits in this genre
@@ -120,12 +120,12 @@ A log of what the mod said is written to
 %LOCALAPPDATA%\Bejeweled3Access\mod.log (useful when reporting problems).
 
 
-Known limitations in 0.2.2 beta 1
----------------------------------
+Known limitations in 0.2.2
+--------------------------
 
-- This is a test version. It was built on Linux and has only been run on
-  Linux (Proton) with a DualSense on a USB cable. It has not been run on
-  Windows yet. If it fails, go back to version 0.2.1.
+- Controller support has not been tested on Windows. This version was built
+  on Linux and has only been run there (Proton), with a DualSense on a USB
+  cable. If it fails on Windows, go back to version 0.2.1.
 - DualShock 4, Bluetooth and Xbox controllers have not been tried.
 - Steam version only; any other version is refused.
 - Poker, Butterflies, Ice Storm, Diamond Mine, Lightning and the quests
