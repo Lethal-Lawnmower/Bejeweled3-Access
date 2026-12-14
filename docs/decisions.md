@@ -266,3 +266,4 @@ changed by the user.
 - **Agent (2026-12-13):** Released as a beta (pre-release), because this build has not been run on Windows.
 - **User (2026-12-13):** Release 0.2.2 in full without waiting for a Windows test; say that controller support on Windows
   has not been tested.
+- **User (2026-12-13):** Add 0.2.2 to the Accessibility Mod Manager now, before a Windows test. Published on the stable channel.

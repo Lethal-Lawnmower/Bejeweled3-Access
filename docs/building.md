@@ -103,6 +103,15 @@ release `v<version>` (beside the hand-install zip), verifies the public
 hash, pushes the catalog and submits it to the manager's directory.
 Publishing needs the user's approval each time.
 
+On a computer where plain Git is not signed in, the tool uploads the package and then fails to push the catalog.
+Set this before running it (0.2.2 was published by pushing the prepared commit this way):
+
+```bash
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=credential.https://github.com.helper GIT_CONFIG_VALUE_0='!gh auth git-credential'
+```
+
+The tool also replaces the GitHub release text with `--notes`; restore it with `gh release edit --notes-file`.
+
 ## Linux build (2026-12-13)
 
 `tools/linux/build.sh` builds `build-linux/winmm.dll` with clang and mingw-w64; no Microsoft files are needed.
