@@ -7,6 +7,10 @@
 // what this project uses: filters that always handle the exception.
 
 // The C++ library uses the name __try for itself, so all of it must be read before we take over.
+#include <deque>
+#include <exception>
+#include <functional>
+#include <random>
 #include <algorithm>
 #include <climits>
 #include <cmath>

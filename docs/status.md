@@ -19,7 +19,7 @@ with a real keyboard or confirmed hearing it.
 - The help said the left stick moves, but PlayStation pads only had the D-pad. The stick now works too (offline test only).
 - First run on the CachyOS PC under Proton: loaded, build verified, controller opened by USB, Prism chose Orca.
   The user played a game with it. `speech.cpp` now uses only Prism's bridged backends under Wine, as in the Injustice mods.
-- Haptics: on the local `haptics` branch, for the next release.
+- Haptics: on the local `haptics` branch, for the next release; now built into the mod, see [haptics.md](haptics.md).
 
 ## Working
 

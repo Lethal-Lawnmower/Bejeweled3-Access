@@ -37,7 +37,7 @@ LRESULT CALLBACK ModWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         // SetTimer needs the window's own thread, so start it from here.
         g_timerStarted = SetTimer(hwnd, kTimerId, kTickMs, nullptr) != 0;
         SetTimer(hwnd, kGamepadTimerId, kGamepadMs, nullptr);
-        if (CurrentSettings().haptics) SetTimer(hwnd, kHapticsTimerId, kHapticsMs, nullptr);
+        if (CurrentSettings().haptics != Haptics::Off) SetTimer(hwnd, kHapticsTimerId, kHapticsMs, nullptr);
         // Patching the draw path must happen on the drawing thread, outside a
         // draw; a message handler is such a point. Acts only on the first call.
         TextCaptureInstall();

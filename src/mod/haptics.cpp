@@ -17,8 +17,12 @@
 #include <cstdarg>
 #include <cstdint>
 #include <cstdio>
+#include <cstring>
 #include <map>
+#include <string>
 
+#include "../haptics/bejeweled_effects.h"
+#include "../haptics/pad_output.h"
 #include "board_layout.h"
 #include "game_memory.h"
 #include "log.h"
@@ -49,7 +53,8 @@ struct Board {
     int cursorCol = -1, cursorRow = -1, cascade = 0, tried = 0, legal = 0;
 };
 
-SOCKET g_socket = INVALID_SOCKET;
+haptics::PadOutput* g_pad = nullptr;  // when the mod plays the effects itself
+SOCKET g_socket = INVALID_SOCKET;     // when another program does
 bool g_failed = false;
 uintptr_t g_board = 0;
 Board g_before;
@@ -62,6 +67,12 @@ void Send(const char* format, ...) {
     int length = vsnprintf(text, sizeof text, format, args);
     va_end(args);
     if (length <= 0 || length >= (int)sizeof text) return;
+    if (g_pad) {
+        if (!std::strcmp(text, "board 1")) return g_pad->Start();
+        if (!std::strcmp(text, "board 0")) return g_pad->Stop();
+        const bool big = !std::strncmp(text, "clear", 5) || !std::strncmp(text, "boom", 4);
+        return g_pad->Play(text, !big);
+    }
     sockaddr_in to = {};
     to.sin_family = AF_INET;
     to.sin_port = htons(kPort);
@@ -71,8 +82,18 @@ void Send(const char* format, ...) {
 }
 
 bool Open() {
-    if (g_socket != INVALID_SOCKET) return true;
+    if (g_pad || g_socket != INVALID_SOCKET) return true;
     if (g_failed) return false;
+    const Settings& settings = CurrentSettings();
+    if (settings.haptics == Haptics::Controller) {
+        const haptics::Strengths strengths = {settings.hapticCursor / 100.0, settings.hapticExplosion / 100.0,
+                                              settings.hapticLanding / 100.0};
+        static haptics::Random random(GetTickCount());  // used only by the thread that makes effects
+        g_pad = new haptics::PadOutput(
+            [strengths](const std::string& message) { return haptics::EffectFor(message.c_str(), strengths, &random); }, Log);
+        Log("haptics: on, strengths %d %d %d", settings.hapticCursor, settings.hapticExplosion, settings.hapticLanding);
+        return true;
+    }
     WSADATA data;
     if (WSAStartup(MAKEWORD(2, 2), &data) == 0) g_socket = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
     u_long nonBlocking = 1;
@@ -154,7 +175,7 @@ void Compare(const Board& before, const Board& now) {
 }  // namespace
 
 void HapticsTick() {
-    if (!CurrentSettings().haptics || !Open()) return;
+    if (CurrentSettings().haptics == Haptics::Off || !Open()) return;
     uint32_t app = 0, board = 0;
     if (!ReadU32(kApp, &app) || !app || !ReadU32(app + board::kAppBoard, &board)) board = 0;
     if (board != g_board) {

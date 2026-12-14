@@ -12,7 +12,7 @@ cd "$root"
 flags="--target=i686-w64-windows-gnu -std=c++17 -O2 -fms-extensions -fasm-blocks -Wall
  -DWIN32_LEAN_AND_MEAN -DNOMINMAX -DUNICODE -D_UNICODE -include tools/linux/seh_compat.h -Isrc/proxy"
 objects=""
-for file in src/proxy/*.cpp src/mod/*.cpp; do
+for file in src/proxy/*.cpp src/mod/*.cpp src/haptics/*.cpp; do
 	object="$out/$(basename "$file" .cpp).o"
 	# shellcheck disable=SC2086  # flags are separate words
 	clang++ $flags -I"$prism/include" -ffile-prefix-map="$root"=. -c "$file" -o "$object"
@@ -25,5 +25,5 @@ $tool-dlltool --input-def "$out/prism.def" --output-delaylib "$out/libprism_dela
 
 # shellcheck disable=SC2086
 $tool-g++ -shared -static -s -o "$out/winmm.dll" $objects src/proxy/winmm_exports.def \
-	-Wl,--enable-stdcall-fixup "$out/libprism_delay.a" -luser32 -lbcrypt -lhid -lsetupapi -lws2_32
+	-Wl,--enable-stdcall-fixup "$out/libprism_delay.a" -luser32 -lbcrypt -lhid -lsetupapi -lws2_32 -lole32 -luuid
 echo "built $out/winmm.dll"

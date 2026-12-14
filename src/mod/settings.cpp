@@ -43,9 +43,14 @@ const char kDefaultFile[] =
     "autohints=off\r\n"
     "; Add the four surrounding gems to a hint (Q reads them anyway): on, off\r\n"
     "hintneighbours=off\r\n"
-    "; Send board events (explosions, falling gems) to a haptics program on this\r\n"
-    "; computer, such as Haptic Vision. It must be running too: on, off\r\n"
+    "; Feel matches and falling gems in a PS5 DualSense connected by USB cable: on, off.\r\n"
+    "; program sends them to a program such as Haptic Vision instead.\r\n"
     "haptics=off\r\n"
+    "; How strong each kind of haptics is, 0 (off) to 100:\r\n"
+    "; the cursor and selecting; matches and special gems; gems landing\r\n"
+    "hapticcursor=60\r\n"
+    "hapticexplosion=100\r\n"
+    "hapticlanding=80\r\n"
     "; Format of this file, used to update it for new versions; do not change.\r\n"
     "settingsversion=2\r\n";
 
@@ -60,6 +65,15 @@ std::wstring Get(const wchar_t* key, const wchar_t* fallback) {
 bool On(const wchar_t* key, bool fallback) {
     std::wstring v = Get(key, fallback ? L"on" : L"off");
     return v == L"on" || v == L"yes" || v == L"true" || v == L"1";
+}
+
+// 0 to 100; anything that is not a number keeps the default.
+int Percent(const wchar_t* key, int fallback) {
+    const std::wstring text = Get(key, L"");
+    wchar_t* end = nullptr;
+    const long value = wcstol(text.c_str(), &end, 10);
+    if (end == text.c_str()) return fallback;
+    return value < 0 ? 0 : value > 100 ? 100 : (int)value;
 }
 
 }  // namespace
@@ -101,9 +115,15 @@ void SettingsLoad() {
          "; (Tab, then Enter still presses the board's buttons.)\r\n"
          "enterselects=on\r\n"},
         {L"haptics",
-         "; Send board events (explosions, falling gems) to a haptics program on this\r\n"
-         "; computer, such as Haptic Vision. It must be running too: on, off\r\n"
+         "; Feel matches and falling gems in a PS5 DualSense connected by USB cable: on, off.\r\n"
+         "; program sends them to a program such as Haptic Vision instead.\r\n"
          "haptics=off\r\n"},
+        {L"hapticcursor",
+         "; How strong each kind of haptics is, 0 (off) to 100:\r\n"
+         "; the cursor and selecting; matches and special gems; gems landing\r\n"
+         "hapticcursor=60\r\n"
+         "hapticexplosion=100\r\n"
+         "hapticlanding=80\r\n"},
         {L"settingsversion",
          "; Format of this file, used to update it for new versions; do not change.\r\n"
          "settingsversion=2\r\n"},
@@ -137,7 +157,12 @@ void SettingsLoad() {
     g_settings.soundCues = On(L"soundcues", true);
     g_settings.autoHints = On(L"autohints", false);
     g_settings.hintNeighbours = On(L"hintneighbours", false);
-    g_settings.haptics = On(L"haptics", false);
+    g_settings.haptics = Get(L"haptics", L"off") == L"program" ? Haptics::Program
+                         : On(L"haptics", false)              ? Haptics::Controller
+                                                              : Haptics::Off;
+    g_settings.hapticCursor = Percent(L"hapticcursor", 60);
+    g_settings.hapticExplosion = Percent(L"hapticexplosion", 100);
+    g_settings.hapticLanding = Percent(L"hapticlanding", 80);
     Log("settings: cursor=%d coords=%d aftermove=%d stillmoving=%d selection=%d rowcol=%d "
         "nextspecial=%d enterselects=%d sounds=%d",
         (int)g_settings.cursor, (int)g_settings.coords, (int)g_settings.afterMove,

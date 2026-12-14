@@ -8,6 +8,7 @@
 enum class CursorSpeech { ColourAndSpecial, WithPosition, PositionOnly };
 enum class CoordStyle { ColumnRow, RowColumn, Chess };
 enum class AfterMove { Summary, SettledOnly, Off };
+enum class Haptics { Off, Controller, Program };
 
 struct Settings {
     CursorSpeech cursor = CursorSpeech::ColourAndSpecial;
@@ -21,7 +22,8 @@ struct Settings {
     bool soundCues = true;
     bool hintNeighbours = false;     // add the four neighbours to a hint
     bool autoHints = false;          // speak the game's automatic hints (user: H only)
-    bool haptics = false;            // send board events to a haptics program (docs/haptics.md)
+    Haptics haptics = Haptics::Off;  // docs/haptics.md; the strengths are 0 to 100
+    int hapticCursor = 60, hapticExplosion = 100, hapticLanding = 80;
 };
 
 void SettingsLoad();
