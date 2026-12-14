@@ -1502,4 +1502,6 @@ void NavigatorMouseMove(LPARAM pos) {
     }
 }
 
+bool NavigatorOnBoard() { return g_onBoard; }
+
 bool NavigatorWithholdMouseLeave() { return g_modOwnsMouse; }

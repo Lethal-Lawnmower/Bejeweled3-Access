@@ -1,4 +1,4 @@
-Bejeweled 3 Access, version 0.3.1
+Bejeweled 3 Access, version 0.3.2
 ================================
 
 This is Bejeweled 3 Access. This is more a tech experiment for me, since
@@ -35,7 +35,7 @@ Install
    C:\Program Files (x86)\Steam\steamapps\common\Bejeweled 3
 3. Copy winmm.dll and prism.dll into that folder (next to Bejeweled3.exe).
 4. Start the game from Steam. You should hear
-   "Bejeweled 3 access 0.3.1 loaded".
+   "Bejeweled 3 access 0.3.2 loaded".
    If you hear that your version is not supported, the mod stays off: it
    only works with the current Steam version of the game.
 
@@ -92,6 +92,7 @@ Controller (PlayStation; Xbox in brackets)
 ------------------------------------------
 
 D-pad or left stick             move; on the board, swap after selecting
+Right stick                     flick: swap the gem under the cursor at once
 Cross (A)                       press a button, select a gem
 Circle (B)                      back, or the game menu during play
 Triangle (Y)                    where am I
@@ -115,6 +116,8 @@ This is on from the start and needs nothing else installed.
 
 Haptics have not been tested on Windows yet. If you feel nothing:
 - Use a USB cable. Bluetooth does not work for haptics.
+- The controller must be enabled as a sound device in Windows; the vibration
+  is sent as sound. It does not have to be your default device.
 - In Windows' sound settings, the controller must be set up as Quadraphonic.
   mod.log says so if it is not.
 - In Steam, turn off Steam Input for Bejeweled 3.
@@ -144,13 +147,12 @@ A log of what the mod said is written to
 %LOCALAPPDATA%\Bejeweled3Access\mod.log (useful when reporting problems).
 
 
-Known limitations in 0.3.1
+Known limitations in 0.3.2
 --------------------------
 
-- Controller support and haptics have not been tested on Windows. This version was built
-  on Linux and has only been run there (Proton), with a DualSense on a USB
-  cable. If it fails on Windows, go back to version 0.2.1.
-- DualShock 4, Bluetooth and Xbox controllers have not been tried.
+- Haptics have not been confirmed on Windows. This version was built and
+  checked on Linux (Proton).
+- DualShock 4, Bluetooth and real Xbox controllers have not been tried.
 - Steam version only; any other version is refused.
 - Poker, Butterflies, Ice Storm, Diamond Mine, Lightning and the quests
   have new support (M key, F6, spoken events) that has NOT been through

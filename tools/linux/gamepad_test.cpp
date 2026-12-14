@@ -12,17 +12,17 @@ static void Layout(uint16_t product, bool usb, uint8_t id, size_t size, size_t a
     std::vector<uint8_t> r(size, 0x80);
     r[0] = id;
     uint32_t held = 99;
-    int x = 0, y = 0;
-    r[stick] = 11, r[stick + 1] = 222;
+    Sticks s;
+    r[stick] = 11, r[stick + 1] = 222, r[stick + 2] = 33, r[stick + 3] = 244;
     r[at] = 0x08, r[at + 1] = 0;
-    CHECK(DecodePlayStation(r.data(), size, product, usb, &held, &x, &y) && held == 0);  // nothing pressed
-    CHECK(x == 11 && y == 222);
+    CHECK(DecodePlayStation(r.data(), size, product, usb, &held, &s) && held == 0);  // nothing pressed
+    CHECK(s.leftX == 11 && s.leftY == 222 && s.rightX == 33 && s.rightY == 244);
     r[at] = 0x28;
-    CHECK(DecodePlayStation(r.data(), size, product, usb, &held, &x, &y) && held == 1u << kCross);
+    CHECK(DecodePlayStation(r.data(), size, product, usb, &held, &s) && held == 1u << kCross);
     r[at] = 0x05, r[at + 1] = 0x82;  // down and left, R1, R3
-    CHECK(DecodePlayStation(r.data(), size, product, usb, &held, &x, &y) &&
+    CHECK(DecodePlayStation(r.data(), size, product, usb, &held, &s) &&
           held == ((1u << kDown) | (1u << kLeft) | (1u << kR1) | (1u << kR3)));
-    CHECK(!DecodePlayStation(r.data(), at + 1, product, usb, &held, &x, &y));  // cut short
+    CHECK(!DecodePlayStation(r.data(), at + 1, product, usb, &held, &s));  // cut short
 }
 
 int main() {
@@ -40,6 +40,17 @@ int main() {
     CHECK(StickDirection(180, 128, 0) == 0 && StickDirection(180, 128, R) == R);  // no flutter at the edge
     CHECK(StickDirection(215, 220, R) == R && StickDirection(200, 250, R) == D);  // nor on a diagonal
     CHECK(StickDirection(10, 128, R) == L && StickDirection(128, 128, R) == 0);
+
+    const uint32_t swapLeft = 1u << kSwapLeft;
+    CHECK(FlickDirection(128, 128, 0) == 0 && FlickDirection(160, 110, 0) == 0);
+    CHECK(FlickDirection(0, 128, 0) == swapLeft && FlickDirection(255, 128, 0) == 1u << kSwapRight);
+    CHECK(FlickDirection(128, 0, 0) == 1u << kSwapUp && FlickDirection(128, 255, 0) == 1u << kSwapDown);
+    CHECK(FlickDirection(128, 0, swapLeft) == swapLeft);  // rolled round the edge: still the same flick
+    CHECK(FlickDirection(120, 140, swapLeft) == 0);       // back in the middle: ready for the next
+    PressTracker f;
+    int swaps = f.Tick(swapLeft, swapLeft, true, 1000) == swapLeft;
+    for (uint32_t now = 1015; now <= 4000; now += 15) swaps += f.Tick(0, swapLeft, true, now) != 0;
+    CHECK(swaps == 1);                                    // holding the stick does not repeat
 
     const uint32_t cross = 1u << kCross, up = 1u << kUp;
     PressTracker t;

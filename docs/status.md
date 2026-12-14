@@ -22,6 +22,12 @@ with a real keyboard or confirmed hearing it.
 - Haptics: released in 0.3 the same day, on by default, built into the mod; see [haptics.md](haptics.md). Not felt on Windows.
 - 0.2.2 and 0.3 closed on Windows right after start. Found and fixed for 0.3.1 on 2026-12-14; cause and evidence in
   [building.md](building.md). Released as 0.3.1 the same day (user: "release it"); not yet confirmed on Windows itself.
+- 0.3.2 (2026-12-14): the right stick swaps the gem under the cursor at once, like W, A, S and D. One flick is one swap;
+  the stick must return to the middle before the next. Ignored outside a board, where those keys would be typed letters.
+  Run in Classic under Proton with a virtual Xbox pad on a copied save: all four directions, a 2.5 s hold (one swap) and
+  a flick in a dialog (nothing). The PlayStation reading of the stick has only the offline test (`gamepad_test.cpp`).
+- Haptics on Windows need the controller enabled as a sound device (not as the default one). Making this easier is
+  separate work, deferred by the user on 2026-12-14.
 
 ## Working
 

@@ -8,7 +8,9 @@
 
 enum Button {
     kCross, kCircle, kSquare, kTriangle, kL1, kR1, kL2, kR2,
-    kCreate, kOptions, kL3, kR3, kUp, kDown, kLeft, kRight, kButtonCount
+    kCreate, kOptions, kL3, kR3, kUp, kDown, kLeft, kRight,
+    kSwapUp, kSwapDown, kSwapLeft, kSwapRight,  // the right stick
+    kButtonCount
 };
 
 constexpr uint32_t kDirections = (1u << kUp) | (1u << kDown) | (1u << kLeft) | (1u << kRight);
@@ -29,11 +31,26 @@ inline uint32_t StickDirection(int x, int y, uint32_t before) {
     return across > along ? h : v;
 }
 
+constexpr uint32_t kSwaps = (1u << kSwapUp) | (1u << kSwapDown) | (1u << kSwapLeft) | (1u << kSwapRight);
+
+// The right stick: one swap for each flick. The answer stays the same until the stick is
+// back in the middle, so holding it or rolling it round the edge cannot swap twice.
+inline uint32_t FlickDirection(int x, int y, uint32_t before) {
+    constexpr int kMiddle = 40;
+    const int across = x < 128 ? 128 - x : x - 128, along = y < 128 ? 128 - y : y - 128;
+    if (before) return across > kMiddle || along > kMiddle ? before : 0;
+    return StickDirection(x, y, 0) << (kSwapUp - kUp);
+}
+
+struct Sticks {
+    int leftX = 128, leftY = 128, rightX = 128, rightY = 128;
+};
+
 // Reads the buttons out of one PlayStation input report. False if it holds none.
 // `usb` is whether the pad's reports are 64 bytes long. Layouts as in Linux's
 // hid-playstation.c (facts only): the two pads keep their buttons in different places.
 inline bool DecodePlayStation(const uint8_t* r, size_t size, uint16_t product, bool usb, uint32_t* held,
-                              int* stickX, int* stickY) {
+                              Sticks* sticks) {
     size_t at, stick = 1;
     if (size < 1) return false;
     if (IsDualShock4(product)) {
@@ -60,8 +77,7 @@ inline bool DecodePlayStation(const uint8_t* r, size_t size, uint16_t product, b
     if (hat >= 5 && hat <= 7) now |= 1u << kLeft;
     if (hat >= 1 && hat <= 3) now |= 1u << kRight;
     *held = now;
-    *stickX = r[stick];
-    *stickY = r[stick + 1];
+    *sticks = {r[stick], r[stick + 1], r[stick + 2], r[stick + 3]};
     return true;
 }
 

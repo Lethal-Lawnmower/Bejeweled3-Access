@@ -2,6 +2,7 @@
 //
 // PlayStation names (Xbox in brackets):
 //   D-pad or left stick  arrows (menus: move; board: move the cursor; after Cross: swap)
+//   Right stick          W, A, S, D: swap the gem under the cursor (only on a board)
 //   Cross (A)            Space: press a button, select a gem
 //   Circle (B)           Escape: back, or the game menu during play
 //   Triangle (Y)         E: where am I        Square (X)   Q: the four gems around
@@ -28,6 +29,7 @@ extern "C" {
 
 #include "gamepad_input.h"
 #include "log.h"
+#include "navigator.h"
 #include "speech.h"
 
 namespace {
@@ -35,6 +37,7 @@ namespace {
 const WORD kKeys[kButtonCount] = {
     VK_SPACE, VK_ESCAPE, 'Q', 'E', 'X', 'H', 'N', 'T',
     VK_F1, VK_F6, VK_F5, 'M', VK_UP, VK_DOWN, VK_LEFT, VK_RIGHT,
+    'W', 'S', 'A', 'D',
 };
 
 volatile LONG g_hidHeld = 0;     // PlayStation pad, bit per Button
@@ -49,6 +52,7 @@ struct XState { DWORD packet; WORD buttons; BYTE lt, rt; SHORT lx, ly, rx, ry; }
 using XGetState = DWORD(WINAPI*)(DWORD, XState*);
 XGetState g_xget = nullptr;
 bool g_xSeen[4] = {};
+uint32_t g_xFlick[4] = {};
 DWORD g_xLastLook[4] = {};  // asking for a pad that is not there is slow, so ask rarely
 constexpr DWORD kMissingPadMs = 1000;
 
@@ -66,6 +70,7 @@ LONG ReadXInput(bool* any) {
     static const WORD bits[kButtonCount] = {
         0x1000, 0x2000, 0x4000, 0x8000, 0x0100, 0x0200, 0, 0,
         0x0020, 0x0010, 0x0040, 0x0080, 0x0001, 0x0002, 0x0004, 0x0008,
+        0, 0, 0, 0,
     };
     LONG held = 0;
     for (DWORD pad = 0; pad < 4; ++pad) {
@@ -78,7 +83,10 @@ LONG ReadXInput(bool* any) {
             g_xSeen[pad] = on;
             Log("gamepad: XInput pad %lu %s", pad, on ? "connected" : "gone");
         }
-        if (!on) continue;
+        if (!on) {
+            g_xFlick[pad] = 0;
+            continue;
+        }
         *any = true;
         for (int b = 0; b < kButtonCount; ++b)
             if (bits[b] && (s.buttons & bits[b])) held |= 1 << b;
@@ -89,6 +97,9 @@ LONG ReadXInput(bool* any) {
         if (s.ly < -16000) held |= 1 << kDown;
         if (s.lx < -16000) held |= 1 << kLeft;
         if (s.lx > 16000) held |= 1 << kRight;
+        // XInput counts up as positive; FlickDirection wants 0 to 255 with 0 at the top.
+        g_xFlick[pad] = FlickDirection(128 + s.rx / 258, 128 - s.ry / 258, g_xFlick[pad]);
+        held |= static_cast<LONG>(g_xFlick[pad]);
     }
     return held;
 }
@@ -150,14 +161,15 @@ DWORD WINAPI HidThread(void*) {
         // Windows refuses a buffer shorter than the longest report (547 bytes for a
         // DualShock 4 over Bluetooth).
         std::vector<uint8_t> r(std::max<size_t>(reportLen, 128));
-        uint32_t before = 0, stick = 0;
+        uint32_t before = 0, stick = 0, flick = 0;
         DWORD got = 0;
         while (ReadFile(dev, r.data(), static_cast<DWORD>(r.size()), &got, nullptr)) {
             uint32_t now = 0;
-            int stickX = 128, stickY = 128;
-            if (!DecodePlayStation(r.data(), got, product, usb, &now, &stickX, &stickY)) continue;
-            stick = StickDirection(stickX, stickY, stick);
-            now |= stick;
+            Sticks sticks;
+            if (!DecodePlayStation(r.data(), got, product, usb, &now, &sticks)) continue;
+            stick = StickDirection(sticks.leftX, sticks.leftY, stick);
+            flick = FlickDirection(sticks.rightX, sticks.rightY, flick);
+            now |= stick | flick;
             // Note the press itself, so a tap shorter than one tick still counts. The
             // press goes first: the tick must never see a button held but not pressed.
             InterlockedOr(&g_hidPressed, static_cast<LONG>(now & ~before));
@@ -219,8 +231,9 @@ void GamepadTick(HWND hwnd) {
     }
     if (wasXbox != g_xboxNames) Log("gamepad: %s button names", g_xboxNames ? "Xbox" : "PlayStation");
 
-    const uint32_t keys = g_tracker.Tick(static_cast<uint32_t>(pressed), static_cast<uint32_t>(held),
-                                         GameIsInFront(), GetTickCount());
+    uint32_t keys = g_tracker.Tick(static_cast<uint32_t>(pressed), static_cast<uint32_t>(held),
+                                   GameIsInFront(), GetTickCount());
+    if (!NavigatorOnBoard()) keys &= ~kSwaps;  // elsewhere W, A, S and D would be typed letters
     for (int b = 0; b < kButtonCount; ++b)
         if (keys & (1u << b)) PostKey(hwnd, kKeys[b]);
 }
@@ -229,6 +242,7 @@ const wchar_t* GamepadHelp(bool onBoard) {
     if (g_xboxNames)
         return onBoard
             ? L"Controller: D-pad or left stick moves the cursor. A selects a gem, then a direction swaps it. "
+              L"Or flick the right stick to swap at once. "
               L"Y where am I. X the four gems around. RB hint. LB next special gem. LT moves made. "
               L"RT time left. Menu score and progress. Right stick click mode details. "
               L"Left stick click repeat. B game menu. View this help."
@@ -236,6 +250,7 @@ const wchar_t* GamepadHelp(bool onBoard) {
               L"Menu game status. Left stick click repeat. View this help.";
     return onBoard
         ? L"Controller: D-pad or left stick moves the cursor. Cross selects a gem, then a direction swaps it. "
+          L"Or flick the right stick to swap at once. "
           L"Triangle where am I. Square the four gems around. R1 hint. L1 next special gem. L2 moves made. "
           L"R2 time left. Options score and progress. R3 mode details. L3 repeat. "
           L"Circle game menu. Create this help."

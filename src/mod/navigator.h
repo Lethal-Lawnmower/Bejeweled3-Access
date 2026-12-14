@@ -22,6 +22,9 @@ bool NavigatorChar(WPARAM ch);
 // Called for every WM_MOUSEMOVE the window receives.
 void NavigatorMouseMove(LPARAM pos);
 
+// True while a game board is showing with no dialog over it.
+bool NavigatorOnBoard();
+
 // True while the mod is driving the mouse, so WM_MOUSELEAVE caused by the
 // real cursor being outside the window must not reach the game.
 bool NavigatorWithholdMouseLeave();
