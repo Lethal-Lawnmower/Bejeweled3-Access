@@ -21,7 +21,7 @@ with a real keyboard or confirmed hearing it.
   The user played a game with it. `speech.cpp` now uses only Prism's bridged backends under Wine, as in the Injustice mods.
 - Haptics: released in 0.3 the same day, on by default, built into the mod; see [haptics.md](haptics.md). Not felt on Windows.
 - 0.2.2 and 0.3 closed on Windows right after start. Found and fixed for 0.3.1 on 2026-12-14; cause and evidence in
-  [building.md](building.md). Packaged; not released, and not yet run on Windows.
+  [building.md](building.md). Released as 0.3.1 the same day (user: "release it"); not yet confirmed on Windows itself.
 
 ## Working
 
