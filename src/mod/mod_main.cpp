@@ -5,6 +5,7 @@
 
 #include "../proxy/winmm_proxy.h"
 #include "log.h"
+#include "gamepad.h"
 #include "navigator.h"
 #include "settings.h"
 #include "speech.h"
@@ -37,6 +38,7 @@ LRESULT CALLBACK ModWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     switch (msg) {
         case WM_TIMER:
             if (wp == kTimerId) {
+                GamepadTick(hwnd);
                 NavigatorTick(hwnd);
                 return 0;
             }
@@ -123,6 +125,7 @@ DWORD WINAPI StartupThread(void*) {
     Log("main: game build verified");
     Speak(std::wstring(L"Bejeweled 3 access ") + kModVersion + L" loaded", false);
     StartWindowFinder();
+    GamepadStart();
     return 0;
 }
 
