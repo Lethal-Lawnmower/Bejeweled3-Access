@@ -1,5 +1,5 @@
-Bejeweled 3 Access, version 0.3
-==============================
+Bejeweled 3 Access, version 0.3.1
+================================
 
 This is Bejeweled 3 Access. This is more a tech experiment for me, since
 we've never, to my knowledge, had any good mainstream hits in this genre
@@ -35,7 +35,7 @@ Install
    C:\Program Files (x86)\Steam\steamapps\common\Bejeweled 3
 3. Copy winmm.dll and prism.dll into that folder (next to Bejeweled3.exe).
 4. Start the game from Steam. You should hear
-   "Bejeweled 3 access 0.3 loaded".
+   "Bejeweled 3 access 0.3.1 loaded".
    If you hear that your version is not supported, the mod stays off: it
    only works with the current Steam version of the game.
 
@@ -144,8 +144,8 @@ A log of what the mod said is written to
 %LOCALAPPDATA%\Bejeweled3Access\mod.log (useful when reporting problems).
 
 
-Known limitations in 0.3
-------------------------
+Known limitations in 0.3.1
+--------------------------
 
 - Controller support and haptics have not been tested on Windows. This version was built
   on Linux and has only been run there (Proton), with a DualSense on a USB

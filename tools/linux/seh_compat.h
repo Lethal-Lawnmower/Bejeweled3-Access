@@ -54,8 +54,17 @@ struct Guard {
         if (what->ExceptionFlags & (EXCEPTION_UNWINDING | EXCEPTION_EXIT_UNWIND)) return ExceptionContinueSearch;
         Guard* guard = static_cast<Guard*>(frame);
         guard->code = what->ExceptionCode;
-        RtlUnwind(frame, nullptr, what, nullptr);  // lets guards further in clean up first
-        __asm__ volatile("cld");
+        auto unwind = &RtlUnwind;
+        // Lets guards further in clean up first. On Windows RtlUnwind comes back with EBX, ESI and
+        // EDI cleared (Wine keeps them), so they are saved here, as Microsoft's own runtime does.
+        __asm__ volatile(
+            "pushl %%ebp\n\tpushl %%ebx\n\tpushl %%esi\n\tpushl %%edi\n\t"
+            "pushl $0\n\tpushl %%ecx\n\tpushl $1f\n\tpushl %%eax\n\t"
+            "call *%%edx\n"
+            "1:\n\tpopl %%edi\n\tpopl %%esi\n\tpopl %%ebx\n\tpopl %%ebp\n\tcld"
+            : "+a"(frame), "+c"(what), "+d"(unwind)
+            :
+            : "cc", "memory");
         __builtin_longjmp(guard->jump, 1);
     }
 };

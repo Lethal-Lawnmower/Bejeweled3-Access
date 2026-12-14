@@ -119,5 +119,26 @@ It needs the Prism build in `deps/prism-x86`. `tools/linux/seh_compat.h` stands 
 (`tools/linux/seh_test.cpp`: 100,000 checks under Wine, 0 failures). The export table equals the MSVC build's.
 Tested in the game under Proton. `tools/linux/gamepad_test.cpp` checks the controller logic without a game.
 
-Releases up to 0.2.1 were built with MSVC; 0.2.2 was the first built this way; neither it nor 0.3 has been run on
-Windows. `tools/linux/package.sh` makes the release zip.
+Releases up to 0.2.1 were built with MSVC; 0.2.2 was the first built this way; it and 0.3
+closed at startup on Windows (see the guard section below); use 0.3.1 or later. `tools/linux/package.sh` makes the release zip.
+
+### The guard that stands in for __try (fixed in 0.3.1)
+
+0.2.2 and 0.3 closed on Windows soon after start, at the first unreadable address the mod met. The guard in
+`tools/linux/seh_compat.h` called `RtlUnwind` and then used a register that 32-bit Windows clears during that
+call. Wine keeps it, so every test here passed. Microsoft's runtime saves EBX, ESI and EDI around the call, and so does the
+guard now. 0.2.1 was built with Microsoft's compiler and never had this.
+
+`tools/linux/windows_unwind.h` imitates the Windows behaviour. Run this before every release made on Linux; both must
+print `fails 0`:
+
+```bash
+clang++ --target=i686-w64-windows-gnu -std=c++17 -O2 -fms-extensions -fasm-blocks -DWIN32_LEAN_AND_MEAN -DNOMINMAX \
+    -DUNICODE -D_UNICODE -include tools/linux/seh_compat.h -c tools/linux/seh_test.cpp -o build-linux/seh_test.o
+i686-w64-mingw32-g++ -static -o build-linux/seh_test.exe build-linux/seh_test.o
+wine build-linux/seh_test.exe
+wine build-linux/seh_test.exe windows
+```
+
+Evidence (2026-12-14): with that behaviour imitated, 0.3 closed in the real game right after "Controller found", and
+the fixed build reached the main menu and kept reading. Run under Proton; not yet confirmed on Windows itself.

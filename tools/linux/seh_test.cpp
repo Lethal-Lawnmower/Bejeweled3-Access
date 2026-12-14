@@ -1,5 +1,9 @@
+// Build and run: see docs/building.md. With "windows" as argument, RtlUnwind clears registers as on Windows.
 #include <cstdio>
 #include <string>
+
+#include "windows_unwind.h"
+
 __attribute__((noinline)) bool Read(int* p, int* out, DWORD* code) {
     __try { *out = *p; return true; } __except (*code = GetExceptionCode(), EXCEPTION_EXECUTE_HANDLER) { return false; }
 }
@@ -11,7 +15,8 @@ __attribute__((noinline)) int Nested(int* p) {
 }
 typedef void (WINAPI *Missing)();
 __attribute__((noinline)) bool Raise() { __try { RaiseException(0xC06D007E, 0, 0, nullptr); return true; } __except (EXCEPTION_EXECUTE_HANDLER) { return false; } }
-int main() {
+int main(int count, char**) {
+    if (count > 1) UnwindLikeWindows();
     DWORD top = __readfsdword(0); int good = 7, out = 0; DWORD code = 0; int fails = 0;
     for (int i = 0; i < 20000; ++i) {
         if (!Read(&good, &out, &code) || out != 7) ++fails;
