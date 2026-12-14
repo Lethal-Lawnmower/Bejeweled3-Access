@@ -7,7 +7,7 @@
 // (or any pad Steam Input presents as one) through XInput, and turns each button into
 // the keyboard key the mod and the game already use, so every feature works the same.
 void GamepadStart();
-// Called from the window's 50 ms timer, on the game's own thread.
+// Called from the window's 15 ms controller timer, on the game's own thread.
 void GamepadTick(HWND hwnd);
 // One sentence listing the controller buttons, for F1.
 const wchar_t* GamepadHelp(bool onBoard);

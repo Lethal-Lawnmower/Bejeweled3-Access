@@ -10,6 +10,7 @@ Reviewed 2026-10-30. "In repo" means the repository contains it.
 | bognarit80/Bejeweled3PlusExtender | piece-flag meanings, struct offset leads | No code copied | MIT | Facts only |
 | redstone59/Bejeweled3WorldChampionshipSet | stat offset leads | No | not reviewed | Not used in code |
 | Ghidra 12.0.4 | analysis tool | No | Apache-2.0 | Our scripts in `tools/ghidra/` are our own |
+| GCC and mingw-w64 runtimes | linked into `winmm.dll` by the Linux build | No | GPL-3.0 with the GCC Runtime Library Exception; mingw-w64 runtime licence (permissive) | The release zip carries the mingw-w64 text |
 | MSVC, CMake 4 (pip), Python | build tools | No | their own | Not distributed |
 
 Game material (executable, `main.pak`, extracted files, saves, Ghidra

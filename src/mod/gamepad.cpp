@@ -21,18 +21,16 @@ extern "C" {
 }
 #include <setupapi.h>
 
+#include <algorithm>
 #include <cstdint>
 #include <cstring>
+#include <vector>
 
+#include "gamepad_input.h"
 #include "log.h"
 #include "speech.h"
 
 namespace {
-
-enum Button {
-    kCross, kCircle, kSquare, kTriangle, kL1, kR1, kL2, kR2,
-    kCreate, kOptions, kL3, kR3, kUp, kDown, kLeft, kRight, kButtonCount
-};
 
 const WORD kKeys[kButtonCount] = {
     VK_SPACE, VK_ESCAPE, 'Q', 'E', 'X', 'H', 'N', 'T',
@@ -40,9 +38,10 @@ const WORD kKeys[kButtonCount] = {
 };
 
 volatile LONG g_hidHeld = 0;     // PlayStation pad, bit per Button
+volatile LONG g_hidPressed = 0;  // went down since the last tick
 volatile LONG g_hidPresent = 0;
-LONG g_lastHeld = 0;
-DWORD g_repeatAt = 0;
+LONG g_xLastHeld = 0;
+PressTracker g_tracker;
 bool g_xboxNames = false;
 
 // ---- XInput (loaded on first use; Xbox pads, and any pad Steam Input shows as one)
@@ -50,6 +49,8 @@ struct XState { DWORD packet; WORD buttons; BYTE lt, rt; SHORT lx, ly, rx, ry; }
 using XGetState = DWORD(WINAPI*)(DWORD, XState*);
 XGetState g_xget = nullptr;
 bool g_xSeen[4] = {};
+DWORD g_xLastLook[4] = {};  // asking for a pad that is not there is slow, so ask rarely
+constexpr DWORD kMissingPadMs = 1000;
 
 LONG ReadXInput(bool* any) {
     static bool tried = false;
@@ -68,8 +69,11 @@ LONG ReadXInput(bool* any) {
     };
     LONG held = 0;
     for (DWORD pad = 0; pad < 4; ++pad) {
+        const DWORD now = GetTickCount();
+        if (!g_xSeen[pad] && now - g_xLastLook[pad] < kMissingPadMs) continue;
         XState s = {};
         bool on = g_xget(pad, &s) == 0;
+        g_xLastLook[pad] = now;
         if (on != g_xSeen[pad]) {
             g_xSeen[pad] = on;
             Log("gamepad: XInput pad %lu %s", pad, on ? "connected" : "gone");
@@ -140,35 +144,25 @@ DWORD WINAPI HidThread(void*) {
             Sleep(3000);
             continue;
         }
-        Log("gamepad: PlayStation controller %04x opened (%s)", product, reportLen == 64 ? "USB" : "Bluetooth");
+        const bool usb = reportLen == 64;
+        Log("gamepad: PlayStation controller %04x opened (%s)", product, usb ? "USB" : "Bluetooth");
         InterlockedExchange(&g_hidPresent, 1);
-        uint8_t r[128];
+        // Windows refuses a buffer shorter than the longest report (547 bytes for a
+        // DualShock 4 over Bluetooth).
+        std::vector<uint8_t> r(std::max<size_t>(reportLen, 128));
+        uint32_t before = 0, stick = 0;
         DWORD got = 0;
-        while (ReadFile(dev, r, sizeof r, &got, nullptr)) {
-            int b0, b1;
-            if (r[0] == 0x31 && got >= 12) { b0 = r[9]; b1 = r[10]; }
-            else if (r[0] == 0x01 && reportLen == 64 && got >= 11) { b0 = r[8]; b1 = r[9]; }
-            else if (r[0] == 0x01 && got >= 8) { b0 = r[5]; b1 = r[6]; }
-            else continue;
-            LONG now = 0;
-            if (b0 & 0x20) now |= 1 << kCross;
-            if (b0 & 0x40) now |= 1 << kCircle;
-            if (b0 & 0x10) now |= 1 << kSquare;
-            if (b0 & 0x80) now |= 1 << kTriangle;
-            if (b1 & 0x01) now |= 1 << kL1;
-            if (b1 & 0x02) now |= 1 << kR1;
-            if (b1 & 0x04) now |= 1 << kL2;
-            if (b1 & 0x08) now |= 1 << kR2;
-            if (b1 & 0x10) now |= 1 << kCreate;
-            if (b1 & 0x20) now |= 1 << kOptions;
-            if (b1 & 0x40) now |= 1 << kL3;
-            if (b1 & 0x80) now |= 1 << kR3;
-            int hat = b0 & 0x0F;
-            if (hat == 7 || hat == 0 || hat == 1) now |= 1 << kUp;
-            if (hat >= 3 && hat <= 5) now |= 1 << kDown;
-            if (hat >= 5 && hat <= 7) now |= 1 << kLeft;
-            if (hat >= 1 && hat <= 3) now |= 1 << kRight;
-            InterlockedExchange(&g_hidHeld, now);
+        while (ReadFile(dev, r.data(), static_cast<DWORD>(r.size()), &got, nullptr)) {
+            uint32_t now = 0;
+            int stickX = 128, stickY = 128;
+            if (!DecodePlayStation(r.data(), got, product, usb, &now, &stickX, &stickY)) continue;
+            stick = StickDirection(stickX, stickY, stick);
+            now |= stick;
+            // Note the press itself, so a tap shorter than one tick still counts. The
+            // press goes first: the tick must never see a button held but not pressed.
+            InterlockedOr(&g_hidPressed, static_cast<LONG>(now & ~before));
+            before = now;
+            InterlockedExchange(&g_hidHeld, static_cast<LONG>(now));
         }
         CloseHandle(dev);
         InterlockedExchange(&g_hidHeld, 0);
@@ -186,6 +180,17 @@ void PostKey(HWND hwnd, WORD vk) {
     PostMessageW(hwnd, WM_KEYUP, vk, down | (1u << 30) | (1u << 31));
 }
 
+// The controller is read whichever window is in front, so check before acting on it.
+bool GameIsInFront() {
+    DWORD process = 0;
+    GetWindowThreadProcessId(GetForegroundWindow(), &process);
+    static bool was = true;
+    const bool is = process == GetCurrentProcessId();
+    if (is != was) Log("gamepad: %s", is ? "game in front, listening" : "another window in front, ignoring the controller");
+    was = is;
+    return is;
+}
+
 }  // namespace
 
 void GamepadStart() {
@@ -198,7 +203,13 @@ void GamepadTick(HWND hwnd) {
     // XInput. Then the raw PlayStation reading is ignored, so no press counts twice.
     bool xinput = false;
     LONG held = ReadXInput(&xinput);
-    if (!xinput) held = g_hidHeld;
+    LONG pressed = held & ~g_xLastHeld;
+    g_xLastHeld = held;
+    const LONG hidPressed = InterlockedExchange(&g_hidPressed, 0);
+    if (!xinput) {
+        held = g_hidHeld;
+        pressed = hidPressed;
+    }
     bool wasXbox = g_xboxNames;
     g_xboxNames = xinput && !g_hidPresent;
     static bool announced = false;
@@ -208,19 +219,10 @@ void GamepadTick(HWND hwnd) {
     }
     if (wasXbox != g_xboxNames) Log("gamepad: %s button names", g_xboxNames ? "Xbox" : "PlayStation");
 
-    LONG pressed = held & ~g_lastHeld;
-    DWORD now = GetTickCount();
-    const LONG dirs = (1 << kUp) | (1 << kDown) | (1 << kLeft) | (1 << kRight);
-    if (pressed & dirs) g_repeatAt = now + 400;
-    // Holding a direction repeats it, like a held arrow key.
-    if (!(pressed & dirs) && (held & dirs) && (held & dirs) == (g_lastHeld & dirs) &&
-        static_cast<LONG>(now - g_repeatAt) >= 0) {
-        pressed |= held & dirs;
-        g_repeatAt = now + 150;
-    }
-    g_lastHeld = held;
+    const uint32_t keys = g_tracker.Tick(static_cast<uint32_t>(pressed), static_cast<uint32_t>(held),
+                                         GameIsInFront(), GetTickCount());
     for (int b = 0; b < kButtonCount; ++b)
-        if (pressed & (1 << b)) PostKey(hwnd, kKeys[b]);
+        if (keys & (1u << b)) PostKey(hwnd, kKeys[b]);
 }
 
 const wchar_t* GamepadHelp(bool onBoard) {

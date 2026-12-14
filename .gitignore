@@ -7,4 +7,5 @@ private/
 deps/
 build/
 build-release/
+build-linux/
 dist/

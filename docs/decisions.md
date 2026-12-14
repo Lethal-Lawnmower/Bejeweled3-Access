@@ -261,3 +261,6 @@ changed by the user.
   pushing the documentation ("Yeah, sure, go ahead"). The player readme
   inside the zip (packaging/README.txt) still describes the hand install;
   to be updated with the next release.
+- **User (2026-12-13):** Merge PR #1 (controller support by TheBlindOni); fix the problems found in its review.
+- **User (2026-12-13):** Release controller support now; haptics wait for the next release.
+- **Agent (2026-12-13):** Released as a beta (pre-release), because this build has not been run on Windows.

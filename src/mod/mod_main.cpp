@@ -19,6 +19,9 @@ namespace {
 constexpr UINT_PTR kTimerId = 0xB3A11;
 constexpr UINT kTickMs = 50;
 
+constexpr UINT_PTR kGamepadTimerId = 0xB3A13;
+constexpr UINT kGamepadMs = 15;  // a quick tap lasts about 30 ms or more
+
 HWND g_hwnd = nullptr;
 WNDPROC g_originalProc = nullptr;
 bool g_ansiWindow = false;
@@ -30,6 +33,7 @@ LRESULT CALLBACK ModWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     if (!g_timerStarted) {
         // SetTimer needs the window's own thread, so start it from here.
         g_timerStarted = SetTimer(hwnd, kTimerId, kTickMs, nullptr) != 0;
+        SetTimer(hwnd, kGamepadTimerId, kGamepadMs, nullptr);
         // Patching the draw path must happen on the drawing thread, outside a
         // draw; a message handler is such a point. Acts only on the first call.
         TextCaptureInstall();
@@ -38,8 +42,11 @@ LRESULT CALLBACK ModWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     switch (msg) {
         case WM_TIMER:
             if (wp == kTimerId) {
-                GamepadTick(hwnd);
                 NavigatorTick(hwnd);
+                return 0;
+            }
+            if (wp == kGamepadTimerId) {
+                GamepadTick(hwnd);
                 return 0;
             }
             break;

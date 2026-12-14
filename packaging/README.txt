@@ -1,5 +1,5 @@
-Bejeweled 3 Access, version 0.2.1
-================================
+Bejeweled 3 Access, version 0.2.2, beta 1
+======================================
 
 This is Bejeweled 3 Access. This is more a tech experiment for me, since
 we've never, to my knowledge, had any good mainstream hits in this genre
@@ -35,7 +35,7 @@ Install
    C:\Program Files (x86)\Steam\steamapps\common\Bejeweled 3
 3. Copy winmm.dll and prism.dll into that folder (next to Bejeweled3.exe).
 4. Start the game from Steam. You should hear
-   "Bejeweled 3 access 0.2.1 loaded".
+   "Bejeweled 3 access 0.2.2 loaded".
    If you hear that your version is not supported, the mod stays off: it
    only works with the current Steam version of the game.
 
@@ -88,6 +88,23 @@ a short summary: points, gems cleared, cascades, special gems made or set
 off. Swaps that make no match are reported as swapped back.
 
 
+Controller (PlayStation; Xbox in brackets)
+------------------------------------------
+
+D-pad or left stick             move; on the board, swap after selecting
+Cross (A)                       press a button, select a gem
+Circle (B)                      back, or the game menu during play
+Triangle (Y)                    where am I
+Square (X)                      the four gems around the cursor
+L1 (LB) / R1 (RB)               next special gem / hint
+L2 (LT) / R2 (RT)               moves made / time left
+Create (View)                   help
+Options (Menu)                  score and progress
+L3 / R3                         repeat / mode details
+
+The controller is ignored while another window is in front.
+
+
 Settings
 --------
 
@@ -103,9 +120,13 @@ A log of what the mod said is written to
 %LOCALAPPDATA%\Bejeweled3Access\mod.log (useful when reporting problems).
 
 
-Known limitations in 0.2.1
---------------------------
+Known limitations in 0.2.2 beta 1
+---------------------------------
 
+- This is a test version. It was built on Linux and has only been run on
+  Linux (Proton) with a DualSense on a USB cable. It has not been run on
+  Windows yet. If it fails, go back to version 0.2.1.
+- DualShock 4, Bluetooth and Xbox controllers have not been tried.
 - Steam version only; any other version is refused.
 - Poker, Butterflies, Ice Storm, Diamond Mine, Lightning and the quests
   have new support (M key, F6, spoken events) that has NOT been through
@@ -126,6 +147,11 @@ prism.dll is Prism v0.18.3 by Ethin Probst and contributors, licensed under
 the Mozilla Public License 2.0 (licences\prism). Its source code is
 available at https://github.com/ethindp/prism (tag v0.18.3); this copy was
 built unmodified as 32-bit.
+
+winmm.dll contains runtime code from GCC (GPL 3 with the GCC Runtime Library
+Exception) and mingw-w64 (licences\mingw-w64).
+
+Controller support by TheBlindOni.
 
 This is an unofficial fan accessibility mod. It contains no game files.
 Bejeweled is a trademark of its owners.

@@ -21,6 +21,29 @@ HANDLE g_thread = nullptr;
 volatile bool g_quit = false;
 std::deque<Utterance> g_queue;
 
+bool RunningUnderWine() {
+    HMODULE ntdll = GetModuleHandleW(L"ntdll.dll");
+    return ntdll && GetProcAddress(ntdll, "wine_get_version");
+}
+
+// Under Wine or Proton, Prism's "best" choice can be one that no Linux screen reader
+// hears. Only its bridged backends reach the desktop, so take one of those or none.
+// The same approach works in the author's Injustice mods.
+PrismBackend* AcquireWineBackend(PrismContext* ctx) {
+    const PrismBackendId ids[] = {PRISM_BACKEND_ORCA, PRISM_BACKEND_SPEECH_DISPATCHER, PRISM_BACKEND_SPIEL};
+    for (PrismBackendId id : ids) {
+        PrismBackend* backend = prism_registry_acquire(ctx, id);
+        if (!backend) continue;
+        if (prism_backend_get_features(backend) & PRISM_BACKEND_IS_SUPPORTED_AT_RUNTIME) {
+            PrismError err = prism_backend_initialize(backend);
+            if (err == PRISM_OK || err == PRISM_ERROR_ALREADY_INITIALIZED) return backend;
+            Log("speech: the %s bridge did not open (error %d)", prism_backend_name(backend), (int)err);
+        }
+        prism_backend_free(backend);
+    }
+    return nullptr;
+}
+
 // prism.dll is delay-loaded; a missing DLL raises an SEH exception here
 // instead of preventing the game from starting. Kept free of C++ objects
 // so __try is allowed.
@@ -28,7 +51,7 @@ bool OpenPrism(PrismContext** ctx, PrismBackend** backend, DWORD* exception) {
     __try {
         PrismConfig cfg = prism_config_init();
         *ctx = prism_init(&cfg);
-        if (*ctx) *backend = prism_registry_acquire_best(*ctx);
+        if (*ctx) *backend = RunningUnderWine() ? AcquireWineBackend(*ctx) : prism_registry_acquire_best(*ctx);
         return true;
     } __except (*exception = GetExceptionCode(), EXCEPTION_EXECUTE_HANDLER) {
         return false;

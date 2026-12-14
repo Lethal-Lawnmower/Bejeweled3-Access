@@ -102,3 +102,13 @@ amm-author release publish --game bejeweled-3 --version <version> --channel stab
 release `v<version>` (beside the hand-install zip), verifies the public
 hash, pushes the catalog and submits it to the manager's directory.
 Publishing needs the user's approval each time.
+
+## Linux build (2026-12-13)
+
+`tools/linux/build.sh` builds `build-linux/winmm.dll` with clang and mingw-w64; no Microsoft files are needed.
+It needs the Prism build in `deps/prism-x86`. `tools/linux/seh_compat.h` stands in for `__try`/`__except`
+(`tools/linux/seh_test.cpp`: 100,000 checks under Wine, 0 failures). The export table equals the MSVC build's.
+Tested in the game under Proton. `tools/linux/gamepad_test.cpp` checks the controller logic without a game.
+
+Releases up to 0.2.1 were built with MSVC; 0.2.2-beta.1 is the first built this way, and it has not been run on
+Windows. `tools/linux/package.sh` makes the release zip.

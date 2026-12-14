@@ -5,6 +5,22 @@ runtime with keys posted by `tools/send_keys.py` and speech confirmed in the
 mod log as submitted to Prism (NVDA backend). The user has not yet tested
 with a real keyboard or confirmed hearing it.
 
+## 2026-12-13: controllers, Linux, haptics
+
+- PR #1 (TheBlindOni, controller support, 0.2.2) was reviewed, test-built and merged at the user's request
+  (merge commit 6182191). Released in v0.2.2-beta.1, a pre-release: not yet run on Windows.
+- Review findings, fixed the same day at the user's request (they chose not to test them personally):
+  - The pad worked while another window was in front. `GameIsInFront` now checks first. Checked in the game under
+    Proton: the log showed "ignoring" with another window active and "listening" on return.
+  - Taps shorter than the 50 ms tick were lost. The reader now notes each press, and the pad has its own 15 ms timer.
+  - DualShock 4: its Bluetooth reports did not fit the buffer, the full Bluetooth report was not understood, and USB
+    reports were read with the DualSense layout (Up would have seemed held). Not tried with a real DualShock 4.
+  - The decisions are in `gamepad_input.h`; `tools/linux/gamepad_test.cpp` passes.
+- The help said the left stick moves, but PlayStation pads only had the D-pad. The stick now works too (offline test only).
+- First run on the CachyOS PC under Proton: loaded, build verified, controller opened by USB, Prism chose Orca.
+  The user played a game with it. `speech.cpp` now uses only Prism's bridged backends under Wine, as in the Injustice mods.
+- Haptics: on the local `haptics` branch, for the next release.
+
 ## Working
 
 | Area | What is spoken / possible |
